@@ -1,0 +1,11 @@
+{
+  "name": "baseline",
+  "date": "2026-12-01",
+  "images": 200,
+  "unique_plates": 81,
+  "detect_miss": 0,
+  "plate_accuracy": 0.055,
+  "char_accuracy": 0.6606,
+  "avg_ms_per_image": 51.4,
+  "char_metric": "1 - Levenshtein(pred, gt) / len(gt), cộng dồn trên toàn bộ ảnh"
+}
