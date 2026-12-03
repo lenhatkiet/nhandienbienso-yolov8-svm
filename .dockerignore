@@ -1,0 +1,15 @@
+*_venv/
+.git/
+__pycache__/
+.idea/
+.vscode/
+dataset/
+dataset_carv2/
+data_bienso/
+data_char/
+image_test/
+test_set/
+results/
+model/svm_model.pkl
+runs/
+!runs/detect/train4/weights/best.pt
