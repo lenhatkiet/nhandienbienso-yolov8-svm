@@ -1,0 +1,11 @@
+{
+  "name": "ocr",
+  "date": "2026-12-03",
+  "images": 200,
+  "unique_plates": 81,
+  "detect_miss": 0,
+  "plate_accuracy": 0.985,
+  "char_accuracy": 0.9981,
+  "avg_ms_per_image": 557.9,
+  "char_metric": "1 - Levenshtein(pred, gt) / len(gt), cộng dồn trên toàn bộ ảnh"
+}

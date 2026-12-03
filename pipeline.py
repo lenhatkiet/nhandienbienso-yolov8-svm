@@ -45,6 +45,22 @@ def read_plate(plate_bgr):
             chars.append(predict_character(roi))
     return "".join(chars)
 
+_ocr = None
+
+def read_plate_ocr(plate_bgr):
+    global _ocr
+    if _ocr is None:
+        from paddleocr import PaddleOCR
+        _ocr = PaddleOCR(lang="en",
+                         use_doc_orientation_classify=False,
+                         use_doc_unwarping=False,
+                         use_textline_orientation=False,
+                         enable_mkldnn=False)
+    res = _ocr.predict(plate_bgr)[0]
+    lines = sorted(zip(res["rec_polys"], res["rec_texts"]), key=lambda pt: pt[0][:, 1].mean())
+    return "".join(text for _, text in lines)
+
+    
 
 def recognize(img_bgr):
     plate = detect_plate(img_bgr)

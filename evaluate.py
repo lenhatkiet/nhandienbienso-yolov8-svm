@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2
 
 sys.stdout.reconfigure(encoding="utf-8")
-from pipeline import detect_plate, read_plate
+from pipeline import detect_plate, read_plate, read_plate_ocr 
 
 TEST_CSV = Path("test_set/labels.csv")
 TEST_IMG = Path("test_set/images")
@@ -26,7 +26,10 @@ def levenshstein(a, b):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", default="baseline")
-    name = ap.parse_args().name
+    ap.add_argument("--reader", choices=["svm", "paddle"], default="svm")
+    args = ap.parse_args()
+    name = args.name
+    reader = read_plate if args.reader == "svm" else read_plate_ocr
 
     rows = list(csv.DictReader(open(TEST_CSV, encoding="utf-8")))
     OUT.mkdir(exist_ok=True)
@@ -38,7 +41,7 @@ def main():
         img = cv2.imread(str(TEST_IMG / r["filename"]))
         t0 = time.perf_counter()
         crop = detect_plate(img)
-        pred = None if crop is None else normalize(read_plate(crop))
+        pred = None if crop is None else normalize(reader(crop))
         times.append(time.perf_counter() - t0)
 
         if pred is None:
