@@ -37,8 +37,8 @@ def main():
         gt = r["plate"]
         img = cv2.imread(str(TEST_IMG / r["filename"]))
         t0 = time.perf_counter()
-        crop = detect_plate(img)
-        pred = None if crop is None else normalize(read_plate_ocr(crop))
+        det = detect_plate(img)
+        pred = None if det is None else normalize(read_plate_ocr(det[0]))
         times.append(time.perf_counter() - t0)
 
         if pred is None:

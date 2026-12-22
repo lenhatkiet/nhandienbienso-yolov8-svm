@@ -9,6 +9,8 @@ This started as a 2024 group project (YOLOv8 + contour segmentation + SVM). The 
 measured on a hand-labeled test set, it got only **5.5%** of plates fully correct. In 2026 I rebuilt the recognition
 stage with PaddleOCR and measured every change on the same test set, raising plate accuracy to **98.5%**.
 
+Original 2024 version (Tkinter UI + SVM): [tag `v2024`](../../tree/v2024).
+
 ![demo](docs/demo.jpg)
 
 ## Pipeline
@@ -50,10 +52,14 @@ docker run --rm -p 8000:8000 lpr-api
 
 ```bash
 curl -F "file=@car.jpg" http://localhost:8000/predict
-# {"plate":"51G39466","found":true,"ms":523}
+# {"plate":"51G39466","found":true,"box":[229,211,322,237],"conf":0.913,"ms":523}
 ```
 
-- Interactive API docs: http://localhost:8000/docs
+- Web UI: http://localhost:8000 (upload a photo, see the detected plate and the OCR crop)
+- API docs: http://localhost:8000/docs
+
+![web ui](docs/web-ui.png)
+
 - Non-image upload returns `400 Invalid image file`; no plate found returns `"found": false`.
 - Image size: ~4.5 GB (1.0 GB compressed), CPU-only. OCR models are baked into the image, so it runs offline.
 
@@ -82,7 +88,7 @@ python evaluate.py --name my_run     # re-run the evaluation on test_set/ → re
 | `results/` | Evaluation outputs (summary JSON, per-image errors, notes) |
 | `train_model.py` | YOLOv8n training script (50 epochs, `model/mydata.yaml`) |
 | `runs/detect/train4/weights/best.pt` | Trained YOLOv8n plate detector |
-| `main.py`, `predict.py`, `svm_model.py` | Original 2024 Tkinter app + SVM (kept for reference) |
+| `static/` | Web UI (`index.html`) + sample image |
 
 ## Tech stack
 

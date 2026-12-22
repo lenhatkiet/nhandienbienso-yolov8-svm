@@ -2,10 +2,18 @@ import re, time
 import cv2
 import numpy as np
 from fastapi import FastAPI, File, UploadFile, HTTPException
-from pipeline import detect_plate,  read_plate_ocr
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pipeline import detect_plate, read_plate_ocr
 
-app = FastAPI(title = "License Plate Recognition", version = "1.0")
-read_plate_ocr(np.full((64,256,3), 255, np.uint8))  # Khởi tạo OCR để tránh lỗi khi gọi lần đầu tiên
+app = FastAPI(title="License Plate Recognition", version="1.0")
+app.mount("/static", StaticFiles(directory="static"), name="static")   # phục vụ file trong static/
+read_plate_ocr(np.full((64, 256, 3), 255, np.uint8))                  # warm-up Paddle
+detect_plate(np.zeros((320, 320, 3), np.uint8))   # warm-up YOLO
+
+@app.get("/", include_in_schema=False)     # trang chủ = giao diện web (ẩn khỏi /docs)
+def index():
+    return FileResponse("static/index.html")
 
 
 @app.post("/predict")
@@ -14,6 +22,9 @@ def predict(file: UploadFile = File(...)):
     if img is None:
         raise HTTPException(status_code=400, detail="Invalid image file")
     t = time.perf_counter()
-    crop = detect_plate(img)
-    plate = None if crop is None else re.sub(r"[^A-Z0-9]", "", read_plate_ocr(crop).upper())
-    return {"plate": plate, "found": crop is not None, "ms": round((time.perf_counter() - t) * 1000)}
+    det = detect_plate(img)
+    if det is None:
+        return {"plate": None, "found": False, "box": None, "conf": None, "ms": round((time.perf_counter() - t) * 1000)}
+    crop, box, conf = det
+    plate = re.sub(r"[^A-Z0-9]", "", read_plate_ocr(crop).upper())
+    return {"plate": plate, "found": True, "box": box, "conf": round(conf, 3), "ms": round((time.perf_counter() - t) * 1000)}

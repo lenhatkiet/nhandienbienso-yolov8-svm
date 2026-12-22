@@ -7,14 +7,16 @@ yolo = YOLO("runs/detect/train4/weights/best.pt")
 
 
 def detect_plate(img_bgr):
+    """Trả về (ảnh cắt biển, [x1, y1, x2, y2], độ tin cậy) hoặc None nếu không thấy biển."""
     boxes = yolo(img_bgr, verbose=False)[0].boxes
     if len(boxes) == 0:
         return None
     best = boxes[int(boxes.conf.argmax())]
     x1, y1, x2, y2 = map(int, best.xyxy[0])
     crop = img_bgr[max(0, y1):y2, max(0, x1):x2]
-    return crop if crop.size else None
-
+    if crop.size == 0:
+        return None
+    return crop, [x1, y1, x2, y2], float(best.conf)
 
 _ocr = None
 
@@ -34,10 +36,8 @@ def read_plate_ocr(plate_bgr):
     
 
 def recognize(img_bgr):
-    plate = detect_plate(img_bgr)
-    if plate is None:
-        return None
-    return read_plate_ocr(plate)
+    det = detect_plate(img_bgr)
+    return None if det is None else read_plate_ocr(det[0])
 
 
 if __name__ == "__main__":
